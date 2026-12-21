@@ -1,0 +1,11 @@
+node_modules/
+atlas-credentials.env
+*.env
+.DS_Store
+.vscode/
+
+# Uploaded files
+uploads/*
+!uploads/.gitkeep
+uploads-private/*
+!uploads-private/.gitkeep
