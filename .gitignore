@@ -4,6 +4,11 @@ atlas-credentials.env
 .DS_Store
 .vscode/
 
+# Firebase Admin service account keys
+*firebase-adminsdk*.json
+firebase-service-account.json
+serviceAccountKey.json
+
 # Uploaded files
 uploads/*
 !uploads/.gitkeep

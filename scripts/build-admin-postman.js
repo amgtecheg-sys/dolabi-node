@@ -47,7 +47,7 @@ const collection = {
     _postman_id: 'dolabi-admin-dashboard-v1',
     name: 'Dolabi - Admin Dashboard API',
     description:
-      'Admin dashboard APIs for the current Dolabi marketplace backend.\n\n1. Select environment Dolabi Local or Dolabi Production.\n2. Run Auth / Admin Login. The token is saved to {{adminToken}}.\n3. Use the other folders. IDs are saved automatically from list responses when available.\n\nDemo admin: admin@dolabi.test / Demo1234\nThis collection matches the live admin routes. The older Dolabi - Admin API collection is the previous store admin and is not the dashboard contract.',
+      'Admin dashboard APIs for the current Dolabi marketplace backend.\n\n1. Select environment Dolabi Production.\n2. Fill adminEmail and adminPassword.\n3. Run Auth / Admin Login. The token is saved to {{adminToken}}.\n4. Use the other folders. IDs are saved automatically from list responses when available.\n\nThis collection matches the live admin routes.',
     schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
   },
   auth: {
@@ -55,11 +55,11 @@ const collection = {
     bearer: [{ key: 'token', value: '{{adminToken}}', type: 'string' }],
   },
   variable: [
-    { key: 'baseUrl', value: 'http://localhost:3000' },
+    { key: 'baseUrl', value: 'https://dolabi-store.com' },
     { key: 'lang', value: 'ar' },
     { key: 'adminToken', value: '' },
-    { key: 'adminEmail', value: 'admin@dolabi.test' },
-    { key: 'adminPassword', value: 'Demo1234' },
+    { key: 'adminEmail', value: '' },
+    { key: 'adminPassword', value: '' },
     { key: 'userId', value: '' },
     { key: 'listingId', value: '' },
     { key: 'categoryId', value: '' },
