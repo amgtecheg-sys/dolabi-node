@@ -6,6 +6,7 @@ const fs = require('fs');
 const helmet = require('helmet');
 
 const { getUploadsRoot } = require('./config/uploadsPath');
+const { isDatabaseReady } = require('./config/database');
 const APIError = require('./utils/apiError');
 const globalErrorHandler = require('./middleware/errorMiddleware');
 const loadRoute = require('./utils/loadRoute');
@@ -31,10 +32,29 @@ const asyncHandler = require('./utils/asyncHandler');
 const createApp = () => {
   const app = express();
 
+  app.set('trust proxy', 1);
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cors());
   app.use(express.json());
   app.use(i18nMiddleware);
+
+  const sendHealth = (_req, res) => {
+    const dbReady = isDatabaseReady();
+    res.status(dbReady ? 200 : 503).json({
+      status: dbReady ? 'success' : 'error',
+      data: { api: 'up', database: dbReady ? 'connected' : 'disconnected' },
+    });
+  };
+
+  app.get('/health', sendHealth);
+  app.get('/api/v1/health', sendHealth);
+
+  app.use((req, res, next) => {
+    if (!req.path.startsWith('/api') || req.path === '/api/v1/health' || isDatabaseReady()) {
+      return next();
+    }
+    return next(new APIError('errors.databaseUnavailable', 503));
+  });
 
   const uploadsRoot = getUploadsRoot();
   app.use('/uploads', express.static(uploadsRoot));

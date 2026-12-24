@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const mongoose = require('mongoose');
 const APIError = require('../../../utils/apiError');
 const { getStorageProvider } = require('../../../services/storage');
 const { Listing, LISTING_STATUS } = require('../../listings/models/listingModel');
@@ -135,6 +136,7 @@ const setPrimaryImage = async (listingId, imageId, user) => {
 };
 
 const cleanupOrphanImages = async () => {
+  if (mongoose.connection.readyState !== 1) return;
   const cutoff = new Date(Date.now() - orphanTtlMs());
   const orphans = await ListingImage.find({
     deletedAt: null,

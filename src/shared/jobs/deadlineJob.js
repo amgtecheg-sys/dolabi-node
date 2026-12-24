@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const { Order, OrderDeadline, ORDER_STATUS } = require('../../features/orders/models/orderModels');
 const { cancelOrder, transitionOrder } = require('../../features/orders/services/orderService');
 const listingAvailabilityService = require('../../features/listings/services/listingAvailabilityService');
@@ -41,6 +42,7 @@ const processExpiredDeadlines = async () => {
 
 const startDeadlineWorker = () => {
   const timer = setInterval(() => {
+    if (mongoose.connection.readyState !== 1) return;
     processExpiredDeadlines().catch((err) => {
       console.error('Deadline worker failed:', err.message);
     });

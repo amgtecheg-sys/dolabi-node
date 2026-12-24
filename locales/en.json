@@ -100,6 +100,7 @@
     "unauthorized": "You are not authorized to access this resource.",
     "noUpdateDataProvided": "No update data provided. Send at least one field to update.",
     "somethingWentWrong": "Something went wrong. Please try again later.",
+    "databaseUnavailable": "The database is unavailable. Please try again shortly.",
     "fileTooLarge": "File size exceeds the 5 MB limit.",
     "invalidImageType": "Only image files (JPEG, PNG, GIF, WebP, SVG) are allowed.",
     "unexpectedField": "Unexpected file field in the request.",

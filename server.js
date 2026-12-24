@@ -1,14 +1,13 @@
-const path = require('path');
-const dotenv = require('dotenv');
+const loadEnv = require('./src/config/loadEnv');
 
-dotenv.config({ path: path.join(__dirname, 'config.env') });
+loadEnv();
 
-const dbConnection = require('./src/config/database');
+const { connectDatabase } = require('./src/config/database');
 const { createApp } = require('./src/app');
 const { cleanupOrphanImages } = require('./src/features/listing-images/services/listingImageService');
 const { startDeadlineWorker } = require('./src/shared/jobs/deadlineJob');
 
-dbConnection();
+connectDatabase();
 
 const app = createApp();
 const PORT = process.env.PORT || 3000;

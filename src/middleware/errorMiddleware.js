@@ -94,11 +94,33 @@ const globalErrorHandler = (err, req, res, _next) => {
         }
     }
 
-    if (process.env.NODE_ENV === 'development') {
+    if (isDatabaseError(error)) {
+        error = new APIError('errors.databaseUnavailable', 503);
+    }
+
+    if (shouldExposeStack(req)) {
         sendErrorDev(error, req, res);
     } else {
         sendErrorProd(error, req, res);
     }
+};
+
+const isDatabaseError = (err) => {
+    const name = err && err.name;
+    const message = String((err && err.message) || '');
+    return (
+        name === 'MongooseServerSelectionError' ||
+        name === 'MongoServerSelectionError' ||
+        name === 'MongoNetworkError' ||
+        name === 'MongoNotConnectedError' ||
+        /buffering timed out|Client must be connected|not connected|Database is unavailable/i.test(message)
+    );
+};
+
+const shouldExposeStack = (req) => {
+    if (process.env.NODE_ENV !== 'development') return false;
+    const host = String(req.hostname || '');
+    return host === 'localhost' || host === '127.0.0.1';
 };
 
 module.exports = globalErrorHandler;

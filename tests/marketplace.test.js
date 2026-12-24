@@ -388,6 +388,12 @@ describe('disputes notifications admin', () => {
     expect(OTP_TYPES.has('otp')).toBe(true);
   });
 
+  test('reports database health', async () => {
+    const health = await request(app).get('/api/v1/health');
+    expect(health.status).toBe(200);
+    expect(health.body.data.database).toBe('connected');
+  });
+
   test('logs in dashboard admin with email and password', async () => {
     const bcrypt = require('bcrypt');
     const { AdminAccount, ROLE_PERMISSIONS } = require('../src/features/admin/models/adminModels');
