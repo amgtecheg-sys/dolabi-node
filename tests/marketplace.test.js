@@ -420,6 +420,7 @@ describe('disputes notifications admin', () => {
       .get('/api/v1/admin/listings')
       .set({ Authorization: `Bearer ${loginRes.body.data.token}` });
     expect(listings.status).toBe(200);
+    expect(Array.isArray(listings.body.data.listings)).toBe(true);
   });
 
   test('protects admin dashboard and records settings audit', async () => {

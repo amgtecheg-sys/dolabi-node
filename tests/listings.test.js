@@ -232,6 +232,14 @@ describe('listings', () => {
     expect(valid.body.data.images).toHaveLength(1);
     expect(valid.body.data.images[0].url).toBeTruthy();
     expect(valid.body.data.images[0].storageKey).toBeUndefined();
+
+    const adminList = await request(app).get('/api/v1/admin/listings').set(adminHeader());
+    expect(adminList.status).toBe(200);
+    const listed = adminList.body.data.listings.find((item) => item.id === created.body.data.listing.id);
+    expect(listed).toBeTruthy();
+    expect(listed.images).toHaveLength(1);
+    expect(listed.coverImage).toBe(valid.body.data.images[0].url);
+    expect(listed.imageCount).toBe(1);
   });
 
   test('updates own listing and blocks editing another user listing', async () => {

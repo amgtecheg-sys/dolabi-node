@@ -2,7 +2,7 @@ const requestMeta = require('../../../utils/requestMeta');
 const listingService = require('../services/listingService');
 const listingSearchService = require('../services/listingSearchService');
 const listingImageService = require('../../listing-images/services/listingImageService');
-const { listActiveImages } = listingImageService;
+const { listActiveImages, listActiveImagesByListingIds } = listingImageService;
 const { toPublicListing, toOwnerListing, toAdminListing, toPublicImage } = require('../services/listingSerializer');
 const { ModerationLog } = require('../../moderation/models/moderationLogModel');
 const { ListingChangeLog } = require('../models/listingChangeLogModel');
@@ -191,14 +191,13 @@ exports.setPrimaryImage = async (req, res) => {
 
 exports.adminList = async (req, res) => {
   const result = await listingService.listAdmin(req.validatedQuery || {});
+  const imagesByListing = await listActiveImagesByListingIds(result.items.map((listing) => listing._id));
   res.status(200).json({
     status: 'success',
     results: result.items.length,
     pagination: result.pagination,
     data: {
-      listings: await Promise.all(
-        result.items.map(async (listing) => toAdminListing(listing, await listActiveImages(listing._id)))
-      ),
+      listings: result.items.map((listing) => toAdminListing(listing, imagesByListing.get(String(listing._id)) || [])),
     },
   });
 };

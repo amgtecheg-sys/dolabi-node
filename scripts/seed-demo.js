@@ -20,6 +20,7 @@ const { User, ACCOUNT_STATUS, IDENTITY_STATUS } = require('../src/features/auth/
 const Category = require('../src/features/category/models/categoryModel');
 const { UserAddress } = require('../src/features/addresses/models/addressModel');
 const { Listing, LISTING_STATUS, MODERATION_STATUS, AVAILABILITY } = require('../src/features/listings/models/listingModel');
+const { ListingImage } = require('../src/features/listing-images/models/listingImageModel');
 const { Favorite } = require('../src/features/favorites/models/favoriteModel');
 const { AdminAccount, ROLE_PERMISSIONS } = require('../src/features/admin/models/adminModels');
 const { TEST_POLICY, upsertSetting } = require('../src/features/settings/services/settingsService');
@@ -149,6 +150,29 @@ const seed = async () => {
     sortOrder: 1,
   });
 
+  const upsertListingImage = async ({ listing, owner, storageKey, url, sortOrder = 0, isPrimary = false }) =>
+    ListingImage.findOneAndUpdate(
+      { listing, storageKey },
+      {
+        $set: {
+          listing,
+          owner,
+          storageProvider: 'remote',
+          storageKey,
+          url,
+          mimeType: 'image/jpeg',
+          size: 1,
+          width: 800,
+          height: 1000,
+          sortOrder,
+          isPrimary,
+          moderationStatus: 'approved',
+          deletedAt: null,
+        },
+      },
+      { upsert: true, returnDocument: 'after' }
+    );
+
   const dress = await upsertListing({
     owner: owner._id,
     physicalItemKey: 'demo-red-dress',
@@ -203,6 +227,38 @@ const seed = async () => {
     rentalPrice: 650,
     currency: 'EGP',
     address: ownerAddress._id,
+  });
+
+  await upsertListingImage({
+    listing: dress._id,
+    owner: owner._id,
+    storageKey: 'demo-red-dress-1',
+    url: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=800&q=80',
+    sortOrder: 0,
+    isPrimary: true,
+  });
+  await upsertListingImage({
+    listing: dress._id,
+    owner: owner._id,
+    storageKey: 'demo-red-dress-2',
+    url: 'https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=800&q=80',
+    sortOrder: 1,
+  });
+  await upsertListingImage({
+    listing: suit._id,
+    owner: owner._id,
+    storageKey: 'demo-black-suit-1',
+    url: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=800&q=80',
+    sortOrder: 0,
+    isPrimary: true,
+  });
+  await upsertListingImage({
+    listing: abaya._id,
+    owner: owner._id,
+    storageKey: 'demo-beige-abaya-1',
+    url: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80',
+    sortOrder: 0,
+    isPrimary: true,
   });
 
   await Favorite.updateOne(

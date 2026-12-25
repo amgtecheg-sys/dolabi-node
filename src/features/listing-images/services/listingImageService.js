@@ -19,6 +19,22 @@ const orphanTtlMs = () => {
 const listActiveImages = (listingId) =>
   ListingImage.find({ listing: listingId, deletedAt: null }).sort({ sortOrder: 1, createdAt: 1 });
 
+const listActiveImagesByListingIds = async (listingIds) => {
+  if (!listingIds?.length) return new Map();
+  const images = await ListingImage.find({ listing: { $in: listingIds }, deletedAt: null }).sort({
+    sortOrder: 1,
+    createdAt: 1,
+  });
+  const byListing = new Map();
+  for (const image of images) {
+    const key = String(image.listing);
+    const current = byListing.get(key) || [];
+    current.push(image);
+    byListing.set(key, current);
+  }
+  return byListing;
+};
+
 const assertOwnerListing = async (listingId, userId) => {
   const listing = await Listing.findOne({ _id: listingId, deletedAt: null });
   if (!listing) throw new APIError('errors.listingNotFound', 404, { id: listingId });
@@ -159,6 +175,7 @@ const cleanupOrphanImages = async () => {
 
 module.exports = {
   listActiveImages,
+  listActiveImagesByListingIds,
   uploadImages,
   deleteImage,
   reorderImages,

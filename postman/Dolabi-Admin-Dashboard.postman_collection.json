@@ -304,7 +304,7 @@
                 "value": "{{lang}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/admin/listings?page=1&limit=20&status=pending_review&moderationStatus=pending",
+            "url": "{{baseUrl}}/api/v1/admin/listings?page=1&limit=20",
             "description": ""
           },
           "event": [
