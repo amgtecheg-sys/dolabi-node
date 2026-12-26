@@ -6,11 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "migrate:bilingual": "node scripts/migrate-bilingual-fields.js",
-    "seed:pages": "node scripts/seed-pages.js",
     "seed:demo": "node scripts/seed-demo.js",
-    "seed:rugs": "node scripts/seed-rug-store.js",
-    "update:postman": "node scripts/update-postman-admin.js",
     "postman:admin": "node scripts/build-admin-postman.js",
     "test": "jest --runInBand"
   },
