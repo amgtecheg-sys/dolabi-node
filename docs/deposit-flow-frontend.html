@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dolabi — ملخص فلو الديبوزت للفرونت إند</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 14mm 18mm;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: #1f2430;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 12.5px;
+      line-height: 1.7;
+      background: #fff;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      color: #3b1d6e;
+    }
+
+    h2 {
+      margin: 22px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 2px solid #efe7fb;
+      font-size: 16px;
+      color: #4c2a86;
+    }
+
+    h3 {
+      margin: 14px 0 6px;
+      font-size: 13.5px;
+      color: #2f3550;
+    }
+
+    p, li { margin: 0 0 6px; }
+
+    .subtitle {
+      color: #5d6475;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #f3ecff;
+      color: #4c2a86;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 11px;
+      margin-bottom: 10px;
+    }
+
+    .card {
+      background: #faf8ff;
+      border: 1px solid #ece4f8;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-size: 12px;
+    }
+
+    th, td {
+      border: 1px solid #e4e0ee;
+      padding: 7px 8px;
+      text-align: right;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f4eefe;
+      color: #3b1d6e;
+    }
+
+    code, pre {
+      font-family: Consolas, "Courier New", monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+      text-align: left;
+    }
+
+    code {
+      background: #f4f5f8;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11.5px;
+    }
+
+    pre {
+      background: #1f2430;
+      color: #f4f6fb;
+      padding: 10px 12px;
+      border-radius: 8px;
+      overflow: hidden;
+      white-space: pre-wrap;
+      font-size: 11px;
+      line-height: 1.55;
+      margin: 8px 0 12px;
+    }
+
+    ul, ol { padding: 0 18px 0 0; margin: 0 0 10px; }
+
+    .note {
+      background: #fff8e8;
+      border: 1px solid #f0dfb0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 8px 0 12px;
+    }
+
+    .footer {
+      margin-top: 18px;
+      color: #6b7280;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <div class="badge">Frontend Spec</div>
+  <h1>ملخص فلو الديبوزت</h1>
+  <p class="subtitle">Dolabi Marketplace — نسخة جاهزة للفرونت إند</p>
+
+  <h2>1) الفكرة</h2>
+  <div class="card">
+    الديبوزت = تأمين إيجار. يتطبق على طلبات الإيجار فقط
+    <code>orderType = "rent"</code>.
+    طلبات البيع يكون فيها <code>depositAmount = 0</code>.
+    المستأجر يدفع الديبوزت مع سعر الإيجار والشحن في دفعة واحدة.
+    لا يوجد endpoint مستقل للديبوزت، والفرونت يعتمد على بيانات الطلب الراجعة من الـ API.
+  </div>
+
+  <p>السياسة الافتراضية الحالية:</p>
+  <ul>
+    <li>مطلوب لـ: <code>rent</code></li>
+    <li>النسبة: 20% من سعر الإيجار</li>
+    <li>العملة: <code>EGP</code></li>
+  </ul>
+
+  <p>مثال:</p>
+  <ul>
+    <li>سعر الإيجار: 1000</li>
+    <li>الديبوزت 20%: 200</li>
+    <li>الشحن: 50</li>
+    <li>الإجمالي اللي يظهر ويتدفع: <strong>1250</strong></li>
+  </ul>
+
+  <p>الحساب النهائي دائمًا من الباك إند بعد إنشاء الطلب:</p>
+  <pre>totalAmount = itemPrice + depositAmount + shippingCost</pre>
+  <p>الفرونت يعرض الأرقام دي، ولا يعتمد على حساب محلي كمصدر حقيقة.</p>
+
+  <h2>2) الحقول المستخدمة من الطلب</h2>
+  <p>المصدر:</p>
+  <ul>
+    <li><code>POST /api/v1/orders</code></li>
+    <li><code>GET /api/v1/orders/:id</code></li>
+    <li><code>GET /api/v1/orders</code></li>
+    <li><code>GET /api/v1/users/orders</code></li>
+    <li><code>GET /api/v1/users/orders/received</code></li>
+  </ul>
+
+  <pre>{
+  "id": "ORDER_ID",
+  "orderNumber": "DLB-...",
+  "orderType": "rent",
+  "itemPrice": 1000,
+  "rentalPrice": 1000,
+  "depositAmount": 200,
+  "shippingCost": 50,
+  "commissionAmount": 100,
+  "totalAmount": 1250,
+  "currency": "EGP",
+  "paymentStatus": "pending",
+  "status": "pending_owner_approval"
+}</pre>
+
+  <p>قواعد العرض:</p>
+  <ul>
+    <li>لو <code>orderType === "sale"</code> أو <code>depositAmount === 0</code>: اخفِ صف الديبوزت.</li>
+    <li>لو <code>orderType === "rent"</code> و <code>depositAmount &gt; 0</code>: أظهر صف "تأمين / ديبوزت".</li>
+    <li>شاشة الدفع تعرض <code>totalAmount</code>.</li>
+    <li>العمولة <code>commissionAmount</code> خاصة بالمالك/المنصة، وليست جزءًا من فاتورة المستأجر.</li>
+  </ul>
+
+  <h2>3) فلو الشاشات</h2>
+
+  <h3>أ) قبل إنشاء الطلب</h3>
+  <p>المستخدم يختار قطعة إيجار + تواريخ + عنوان. الفرونت يقدر يعرض تقديرًا للسعر والتأمين والشحن. بعد تأكيد الطلب، اعتمد فقط على رد إنشاء الطلب.</p>
+
+  <h3>ب) إنشاء الطلب</h3>
+  <p><code>POST /api/v1/orders</code></p>
+  <pre>{
+  "listingId": "LISTING_ID",
+  "orderType": "rent",
+  "addressId": "ADDRESS_ID",
+  "rentalStartDate": "2026-12-30",
+  "rentalEndDate": "2027-01-02"
+}</pre>
+  <p>بعد النجاح: الحالة <code>pending_owner_approval</code>. اعرض ملخص السعر ومنه <code>depositAmount</code>. المستأجر لا يدفع الآن، وينتظر موافقة المالك.</p>
+
+  <h3>ج) موافقة المالك</h3>
+  <p><code>POST /api/v1/orders/:id/approve</code></p>
+  <p>بعدها الطلب يصبح <code>awaiting_payment</code>، وساعتها فقط يظهر زر الدفع للمستأجر.</p>
+
+  <h3>د) الدفع</h3>
+  <p><code>POST /api/v1/payments/create-session</code></p>
+  <pre>{
+  "orderId": "ORDER_ID"
+}</pre>
+  <pre>{
+  "payment": {
+    "id": "PAYMENT_ID",
+    "status": "pending",
+    "amount": 1250,
+    "currency": "EGP",
+    "sessionUrl": "https://..."
+  }
+}</pre>
+  <ul>
+    <li>وجّه المستخدم إلى <code>sessionUrl</code>.</li>
+    <li>المبلغ المدفوع = <code>payment.amount</code> = إجمالي الطلب شامل الديبوزت.</li>
+    <li>بعد الرجوع من بوابة الدفع، اعمل polling على <code>GET /api/v1/orders/:id</code> أو <code>GET /api/v1/payments/:id</code>.</li>
+    <li>نجاح الدفع: <code>order.status = "paid"</code> و <code>order.paymentStatus = "succeeded"</code>.</li>
+  </ul>
+  <div class="note">اكتب للمستأجر إن المبلغ المدفوع يشمل التأمين، والتأمين لا يُخصم من سعر الإيجار.</div>
+
+  <h3>هـ) الشحن والتسليم</h3>
+  <ul>
+    <li>المالك ينشئ الشحنة: <code>POST /api/v1/orders/:orderId/shipping</code></li>
+    <li>بعد التسليم يدخل الطلب <code>under_inspection</code></li>
+    <li>المستأجر يفحص القطعة</li>
+  </ul>
+
+  <h3>و) قبول الفحص</h3>
+  <p>المستأجر فقط: <code>POST /api/v1/orders/:orderId/inspection/accept</code></p>
+  <p>بعد النجاح يصبح الطلب <code>completed</code>، وفي الإيجار يتحرر الديبوزت محاسبيًا.</p>
+  <div class="note">النص المقترح: "تم اكتمال الطلب. التأمين اتسجل كمسترد."<br/>التحرير الحالي تسجيل حالة في السيستم. لا يوجد تأكيد من الفرونت إن المبلغ رجع فعليًا على الكارت.</div>
+
+  <h3>ز) رفض الفحص / إرجاع</h3>
+  <p><code>POST /api/v1/orders/:orderId/inspection/reject</code></p>
+  <p>الطلب يذهب إلى <code>return_requested</code>. لا تعرض أن الديبوزت اتّرد أو اتخصم. اعرض أن الطلب دخل مسار إرجاع/مراجعة.</p>
+
+  <h3>ح) نزاع</h3>
+  <p><code>POST /api/v1/orders/:orderId/disputes</code></p>
+  <p>لو الطلب دخل <code>disputed</code>: جمّد أي رسالة تقول إن التأمين اتّرد أو إن مستحق المالك اتصرف، واعرض أن الطلب تحت مراجعة.</p>
+
+  <h2>4) حالات الطلب المرتبطة بالديبوزت</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>status</th>
+        <th>معنى الشاشة</th>
+        <th>الديبوزت في الواجهة</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>pending_owner_approval</td><td>الطلب مستني موافقة المالك</td><td>معروض ضمن الملخص، غير مدفوع</td></tr>
+      <tr><td>awaiting_payment</td><td>جاهز للدفع</td><td>مطلوب دفعه ضمن الإجمالي</td></tr>
+      <tr><td>paid</td><td>تم الدفع</td><td>مدفوع ومحجوز ضمن مبلغ الطلب</td></tr>
+      <tr><td>preparing_shipment / shipped / delivered</td><td>جاري التنفيذ</td><td>ما زال محجوز</td></tr>
+      <tr><td>under_inspection</td><td>المستأجر بيفحص القطعة</td><td>ما زال محجوز</td></tr>
+      <tr><td>completed</td><td>الطلب اكتمل</td><td>اعرضه كمسترد محاسبيًا</td></tr>
+      <tr><td>return_requested / returned</td><td>مسار إرجاع</td><td>لا تعرضه كمسترد</td></tr>
+      <tr><td>disputed</td><td>نزاع مفتوح</td><td>معلّق لحين قرار الإدارة</td></tr>
+      <tr><td>cancelled / rejected</td><td>الطلب اتقفل قبل الدفع غالبًا</td><td>لا يوجد تحصيل</td></tr>
+      <tr><td>refunded</td><td>تم استرداد</td><td>حسب حالة الدفع/الاسترداد</td></tr>
+    </tbody>
+  </table>
+
+  <p>حالات الدفع: <code>pending</code> · <code>processing</code> · <code>succeeded</code> · <code>failed</code> · <code>cancelled</code> · <code>refunded</code> · <code>partially_refunded</code></p>
+
+  <h2>5) نصوص UI مقترحة</h2>
+  <ul>
+    <li>قبل الدفع: "التأمين مبلغ مسترد لإيجار القطعة."</li>
+    <li>قبل الدفع: "الإجمالي يشمل سعر الإيجار + التأمين + الشحن."</li>
+    <li>بعد الدفع وقبل الاكتمال: "تم دفع التأمين، وسيظل محجوزًا لحين اكتمال الطلب."</li>
+    <li>بعد الاكتمال: "تم اكتمال الطلب وتسجيل استرداد التأمين."</li>
+    <li>عند الإرجاع أو النزاع: "التأمين قيد المراجعة لحين انتهاء الإرجاع أو النزاع."</li>
+    <li>طلب بيع: لا تظهر أي نص عن التأمين.</li>
+  </ul>
+
+  <h2>6) ما لا يفعله الفرونت</h2>
+  <ul>
+    <li>لا يعمل endpoint أو شاشة دفع منفصلة للديبوزت.</li>
+    <li>لا يحسب الإجمالي النهائي بنفسه بعد إنشاء الطلب.</li>
+    <li>لا يضيف الديبوزت على طلبات البيع.</li>
+    <li>لا يعرض زر تحرير/خصم الديبوزت للمستخدم أو المالك.</li>
+    <li>لا يفترض أن قبول الفحص رجّع الفلوس على الكارت.</li>
+    <li>لا يعرض حالات <code>partially_deducted</code> أو <code>forfeited</code> للمستخدم، لأن هذه المسارات غير متاحة حاليًا في الـ API.</li>
+  </ul>
+
+  <h2>7) ملخص سريع للتنفيذ</h2>
+  <ol>
+    <li>إنشاء طلب إيجار → الباك إند يرجع <code>depositAmount</code> و <code>totalAmount</code>.</li>
+    <li>المالك يوافق → الحالة <code>awaiting_payment</code>.</li>
+    <li>المستأجر يدفع <code>totalAmount</code> كامل.</li>
+    <li>بعد التسليم المستأجر يقبل الفحص.</li>
+    <li>الطلب يكتمل، والواجهة تعرض التأمين كمسترد محاسبيًا.</li>
+  </ol>
+  <p>المصدر المعتمد بعد إنشاء الطلب: رد <code>GET /api/v1/orders/:id</code>.</p>
+
+  <p class="footer">Dolabi · Deposit Flow Frontend Summary</p>
+</body>
+</html>

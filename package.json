@@ -8,6 +8,7 @@
     "dev": "nodemon server.js",
     "seed:demo": "node scripts/seed-demo.js",
     "postman:admin": "node scripts/build-admin-postman.js",
+    "postman:main": "node scripts/build-main-postman.js",
     "test": "jest --runInBand"
   },
   "keywords": [

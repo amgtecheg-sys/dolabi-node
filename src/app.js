@@ -10,6 +10,7 @@ const { isDatabaseReady } = require('./config/database');
 const APIError = require('./utils/apiError');
 const globalErrorHandler = require('./middleware/errorMiddleware');
 const loadRoute = require('./utils/loadRoute');
+const { mountAdminApp } = require('./middleware/serveAdminApp');
 const { i18nMiddleware } = require('../utils/i18n');
 
 const authUserRoutes = require('./features/auth/routes/authRoutes');
@@ -114,12 +115,7 @@ const createApp = () => {
   const storefrontDist = path.join(__dirname, '../dist');
 
   if (fs.existsSync(adminDist)) {
-    app.use('/admin', express.static(adminDist));
-    app.get(['/admin', '/admin/{*splat}'], (_req, res) => {
-      const adminIndex = path.join(adminDist, 'index.html');
-      if (fs.existsSync(adminIndex)) return res.sendFile(adminIndex);
-      return res.status(404).json({ status: 'fail', message: 'Admin index.html not found' });
-    });
+    mountAdminApp(app, adminDist);
   }
 
   if (fs.existsSync(storefrontDist)) {
