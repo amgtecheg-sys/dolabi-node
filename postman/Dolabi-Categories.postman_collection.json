@@ -1,0 +1,492 @@
+{
+  "info": {
+    "_postman_id": "dolabi-categories-v1",
+    "name": "Dolabi - Categories API",
+    "description": "Category APIs for the admin dashboard and the user app.\n\nAdmin:\n1. Fill adminEmail and adminPassword.\n2. Run Admin / Admin Login. The token is saved to {{adminToken}}.\n3. Create or update a category with an optional image file.\n\nUser:\n- Public category endpoints need no auth.\n- Each category returns image and imageUrl. Both are null until an admin uploads an image.\n\nimage is optional. PNG, JPG, and WEBP up to 5 MB are accepted.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{adminToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://dolabi-store.com"
+    },
+    {
+      "key": "lang",
+      "value": "ar"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "adminEmail",
+      "value": ""
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "categoryId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/auth/login",
+            "description": "Returns data.token. Saved automatically to {{adminToken}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.token) {",
+                  "  pm.collectionVariables.set(\"adminToken\", json.data.token);",
+                  "  pm.environment.set(\"adminToken\", json.data.token);",
+                  "}",
+                  "pm.test(\"login succeeded\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/categories",
+            "description": "Admin list includes inactive categories. Each item has id, _id, nameEn, nameAr, image, and imageUrl."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const value = json?.data?.category?.id || json?.data?.categories?.[0]?.id;",
+                  "if (value) pm.collectionVariables.set(\"categoryId\", String(value));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const category = json?.data?.category || json?.data?.categories?.[0];",
+                  "pm.test(\"category payload includes image fields\", () => {",
+                  "  pm.expect(category).to.be.an(\"object\");",
+                  "  pm.expect(category).to.have.property(\"image\");",
+                  "  pm.expect(category).to.have.property(\"imageUrl\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Category With Image",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/categories",
+            "description": "multipart/form-data. Attach an optional image file. nameEn and nameAr are required. The saved image URL is returned in data.category.image and data.category.imageUrl.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nameEn",
+                  "value": "Women",
+                  "type": "text"
+                },
+                {
+                  "key": "nameAr",
+                  "value": "نساء",
+                  "type": "text"
+                },
+                {
+                  "key": "slug",
+                  "value": "women",
+                  "type": "text"
+                },
+                {
+                  "key": "isActive",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const value = json?.data?.category?.id || json?.data?.categories?.[0]?.id;",
+                  "if (value) pm.collectionVariables.set(\"categoryId\", String(value));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"category created\", () => pm.response.to.have.status(201));",
+                  "const category = pm.response.json()?.data?.category;",
+                  "pm.test(\"created category includes image fields\", () => {",
+                  "  pm.expect(category).to.have.property(\"image\");",
+                  "  pm.expect(category).to.have.property(\"imageUrl\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Category JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/categories",
+            "description": "JSON create without a file. image stays null until an image is uploaded later.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nameEn\": \"Accessories\",\n  \"nameAr\": \"إكسسوارات\",\n  \"slug\": \"accessories\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const value = json?.data?.category?.id || json?.data?.categories?.[0]?.id;",
+                  "if (value) pm.collectionVariables.set(\"categoryId\", String(value));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Category With Image",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/categories/{{categoryId}}",
+            "description": "multipart/form-data. Image file is optional. Send a new image to replace the current one. PATCH on the same URL is also accepted.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nameEn",
+                  "value": "Women",
+                  "type": "text"
+                },
+                {
+                  "key": "nameAr",
+                  "value": "نساء",
+                  "type": "text"
+                },
+                {
+                  "key": "isActive",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const category = json?.data?.category || json?.data?.categories?.[0];",
+                  "pm.test(\"category payload includes image fields\", () => {",
+                  "  pm.expect(category).to.be.an(\"object\");",
+                  "  pm.expect(category).to.have.property(\"image\");",
+                  "  pm.expect(category).to.have.property(\"imageUrl\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Category JSON",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/categories/{{categoryId}}",
+            "description": "JSON update. Send image as a URL string, or omit it to keep the current image.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Toggle Category Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/categories/{{categoryId}}/status",
+            "description": "Toggles isActive when the body is empty. Send { \"isActive\": true } to set it explicitly."
+          }
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/categories/{{categoryId}}",
+            "description": "Deletes the category when it has no children. If listings are linked, the category is deactivated instead."
+          }
+        }
+      ]
+    },
+    {
+      "name": "User",
+      "item": [
+        {
+          "name": "List Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "description": "Public active categories for the user app. Each item includes image and imageUrl for display.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const value = json?.data?.category?.id || json?.data?.categories?.[0]?.id;",
+                  "if (value) pm.collectionVariables.set(\"categoryId\", String(value));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const category = json?.data?.category || json?.data?.categories?.[0];",
+                  "pm.test(\"category payload includes image fields\", () => {",
+                  "  pm.expect(category).to.be.an(\"object\");",
+                  "  pm.expect(category).to.have.property(\"image\");",
+                  "  pm.expect(category).to.have.property(\"imageUrl\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Category Tree",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/tree",
+            "description": "Public category tree. Each node includes image, imageUrl, and children.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Get Category",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+            "description": "Public category details, including image and imageUrl.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const category = json?.data?.category || json?.data?.categories?.[0];",
+                  "pm.test(\"category payload includes image fields\", () => {",
+                  "  pm.expect(category).to.be.an(\"object\");",
+                  "  pm.expect(category).to.have.property(\"image\");",
+                  "  pm.expect(category).to.have.property(\"imageUrl\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Category Children",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}/children",
+            "description": "Public child categories. Each child includes image and imageUrl.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

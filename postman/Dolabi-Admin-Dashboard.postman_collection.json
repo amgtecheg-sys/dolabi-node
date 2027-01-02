@@ -304,7 +304,7 @@
                 "value": "{{lang}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/admin/listings?page=1&limit=20",
+            "url": "{{baseUrl}}/api/v1/admin/listings?page=1&limit=20&status=pending_review&moderationStatus=pending",
             "description": ""
           },
           "event": [
@@ -479,24 +479,85 @@
             "method": "POST",
             "header": [
               {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
                 "key": "Accept-Language",
                 "value": "{{lang}}"
               }
             ],
             "url": "{{baseUrl}}/api/v1/admin/categories",
-            "description": "",
+            "description": "multipart/form-data. Attach an optional image file. JSON without a file is also accepted.",
             "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nameEn\": \"Accessories\",\n  \"nameAr\": \"إكسسوارات\",\n  \"slug\": \"accessories\"\n}"
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nameEn",
+                  "value": "Accessories",
+                  "type": "text"
+                },
+                {
+                  "key": "nameAr",
+                  "value": "إكسسوارات",
+                  "type": "text"
+                },
+                {
+                  "key": "slug",
+                  "value": "accessories",
+                  "type": "text"
+                },
+                {
+                  "key": "isActive",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                }
+              ]
             }
           }
         },
         {
           "name": "Update Category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/categories/{{categoryId}}",
+            "description": "Dashboard sends PUT multipart/form-data. PATCH JSON is also accepted. Image file is optional on update.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nameEn",
+                  "value": "Accessories",
+                  "type": "text"
+                },
+                {
+                  "key": "nameAr",
+                  "value": "إكسسوارات",
+                  "type": "text"
+                },
+                {
+                  "key": "isActive",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Toggle Category Status",
           "request": {
             "method": "PATCH",
             "header": [
@@ -509,12 +570,8 @@
                 "value": "{{lang}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/admin/categories/{{categoryId}}",
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"isActive\": true\n}"
-            }
+            "url": "{{baseUrl}}/api/v1/admin/categories/{{categoryId}}/status",
+            "description": ""
           }
         },
         {

@@ -9,6 +9,7 @@
     "seed:demo": "node scripts/seed-demo.js",
     "postman:admin": "node scripts/build-admin-postman.js",
     "postman:main": "node scripts/build-main-postman.js",
+    "postman:categories": "node scripts/build-categories-postman.js",
     "test": "jest --runInBand"
   },
   "keywords": [

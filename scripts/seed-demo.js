@@ -127,6 +127,7 @@ const seed = async () => {
     slug: 'demo-women',
     descriptionEn: 'Temporary demo category',
     descriptionAr: 'تصنيف تجريبي مؤقت',
+    image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80',
     sortOrder: 1,
   });
   const dresses = await upsertCategory({
@@ -134,12 +135,14 @@ const seed = async () => {
     nameAr: 'فساتين',
     slug: 'demo-dresses',
     parent: women._id,
+    image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=800&q=80',
     sortOrder: 1,
   });
   const men = await upsertCategory({
     nameEn: 'Men',
     nameAr: 'رجال',
     slug: 'demo-men',
+    image: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=800&q=80',
     sortOrder: 2,
   });
   const suits = await upsertCategory({
@@ -147,6 +150,7 @@ const seed = async () => {
     nameAr: 'بدل',
     slug: 'demo-suits',
     parent: men._id,
+    image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=800&q=80',
     sortOrder: 1,
   });
 

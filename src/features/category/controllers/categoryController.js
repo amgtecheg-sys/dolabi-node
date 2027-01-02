@@ -46,7 +46,7 @@ exports.adminList = async (req, res) => {
 };
 
 exports.adminCreate = async (req, res) => {
-  const category = await categoryService.createCategory(req.body, req.admin, requestMeta(req));
+  const category = await categoryService.createCategory(req.body, req.admin, requestMeta(req), req.file);
   res.status(201).json({
     status: 'success',
     message: req.t('messages.categoryCreated'),
@@ -55,7 +55,27 @@ exports.adminCreate = async (req, res) => {
 };
 
 exports.adminUpdate = async (req, res) => {
-  const category = await categoryService.updateCategory(req.params.id, req.body, req.admin, requestMeta(req));
+  const category = await categoryService.updateCategory(
+    req.params.id,
+    req.body,
+    req.admin,
+    requestMeta(req),
+    req.file
+  );
+  res.status(200).json({
+    status: 'success',
+    message: req.t('messages.categoryUpdated'),
+    data: { category: toCategory(category, req.locale, { admin: true }) },
+  });
+};
+
+exports.adminToggleStatus = async (req, res) => {
+  const category = await categoryService.toggleCategoryStatus(
+    req.params.id,
+    req.body?.isActive,
+    req.admin,
+    requestMeta(req)
+  );
   res.status(200).json({
     status: 'success',
     message: req.t('messages.categoryUpdated'),

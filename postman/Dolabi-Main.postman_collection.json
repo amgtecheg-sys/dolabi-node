@@ -933,7 +933,7 @@
               }
             ],
             "url": "{{baseUrl}}/api/v1/categories",
-            "description": "",
+            "description": "Each category includes image and imageUrl for the user app. Both are null until an admin uploads a category image.",
             "auth": {
               "type": "noauth"
             }
@@ -967,7 +967,7 @@
               }
             ],
             "url": "{{baseUrl}}/api/v1/categories/tree",
-            "description": "",
+            "description": "Each node includes image and imageUrl for the user app.",
             "auth": {
               "type": "noauth"
             }
@@ -988,7 +988,7 @@
               }
             ],
             "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
-            "description": "",
+            "description": "Includes image and imageUrl for the user app.",
             "auth": {
               "type": "noauth"
             }
@@ -1009,7 +1009,7 @@
               }
             ],
             "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}/children",
-            "description": "",
+            "description": "Each child includes image and imageUrl for the user app.",
             "auth": {
               "type": "noauth"
             }

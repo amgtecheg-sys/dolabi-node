@@ -11,6 +11,7 @@ const toCategory = (doc, locale, { admin = false } = {}) => {
     description: localized.description || '',
     parent: localized.parent ? String(localized.parent._id || localized.parent) : null,
     image: fileUrl(localized.image),
+    imageUrl: fileUrl(localized.image),
     icon: fileUrl(localized.icon),
     isActive: localized.isActive,
     sortOrder: localized.sortOrder,
@@ -19,6 +20,7 @@ const toCategory = (doc, locale, { admin = false } = {}) => {
   };
 
   if (admin) {
+    payload._id = payload.id;
     payload.nameEn = doc.nameEn;
     payload.nameAr = doc.nameAr;
     payload.descriptionEn = doc.descriptionEn || '';

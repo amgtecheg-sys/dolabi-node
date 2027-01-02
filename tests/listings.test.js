@@ -120,6 +120,43 @@ describe('categories', () => {
     expect(tree.status).toBe(200);
     expect(tree.body.data.categories[0].children).toEqual([]);
   });
+
+  test('uploads a category image from the dashboard and returns it to users', async () => {
+    const created = await request(app)
+      .post('/api/v1/admin/categories')
+      .set(adminHeader())
+      .field('nameEn', 'Women')
+      .field('nameAr', 'نساء')
+      .field('isActive', 'true')
+      .attach('image', await jpegBuffer(), 'women.jpg');
+
+    expect(created.status).toBe(201);
+    expect(created.body.data.category.image).toMatch(/\/uploads\/categories\//);
+    expect(created.body.data.category.imageUrl).toBe(created.body.data.category.image);
+    expect(created.body.data.category._id).toBe(created.body.data.category.id);
+
+    const publicList = await request(app).get('/api/v1/categories');
+    const publicCategory = publicList.body.data.categories.find((item) => item.id === created.body.data.category.id);
+    expect(publicCategory.image).toBe(created.body.data.category.image);
+
+    const updated = await request(app)
+      .put(`/api/v1/admin/categories/${created.body.data.category.id}`)
+      .set(adminHeader())
+      .field('nameEn', 'Women')
+      .field('nameAr', 'نساء')
+      .field('isActive', 'true')
+      .attach('image', await jpegBuffer(), 'women-updated.jpg');
+
+    expect(updated.status).toBe(200);
+    expect(updated.body.data.category.image).toMatch(/\/uploads\/categories\//);
+    expect(updated.body.data.category.image).not.toBe(created.body.data.category.image);
+
+    const toggled = await request(app)
+      .patch(`/api/v1/admin/categories/${created.body.data.category.id}/status`)
+      .set(adminHeader());
+    expect(toggled.status).toBe(200);
+    expect(toggled.body.data.category.isActive).toBe(false);
+  });
 });
 
 describe('listings', () => {

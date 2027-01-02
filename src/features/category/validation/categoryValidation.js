@@ -21,8 +21,8 @@ const createCategorySchema = (t) =>
     descriptionEn: Joi.string().trim().max(500).allow('', null),
     descriptionAr: Joi.string().trim().max(500).allow('', null),
     parent: objectId(t).allow(null),
-    image: Joi.string().trim().max(500).allow('', null),
-    icon: Joi.string().trim().max(500).allow('', null),
+    image: Joi.string().trim().max(1000).allow('', null),
+    icon: Joi.string().trim().max(1000).allow('', null),
     isActive: Joi.boolean(),
     sortOrder: Joi.number().integer().min(0),
   });
@@ -31,6 +31,11 @@ const updateCategorySchema = (t) =>
   createCategorySchema(t)
     .fork(['nameEn', 'nameAr'], (field) => field.optional())
     .min(1);
+
+const categoryStatusSchema = () =>
+  Joi.object({
+    isActive: Joi.boolean(),
+  });
 
 const categoryIdParamsSchema = (t) =>
   Joi.object({
@@ -46,6 +51,7 @@ const listCategoriesQuerySchema = (t) =>
 module.exports = {
   createCategorySchema,
   updateCategorySchema,
+  categoryStatusSchema,
   categoryIdParamsSchema,
   listCategoriesQuerySchema,
 };

@@ -214,17 +214,49 @@ const collection = {
           url: '{{baseUrl}}/api/v1/admin/categories',
           event: [saveVar('json?.data?.categories?.[0]?.id || json?.data?.[0]?.id', 'categoryId')],
         }),
-        request({
+        {
           name: 'Create Category',
-          method: 'POST',
-          url: '{{baseUrl}}/api/v1/admin/categories',
-          body: { nameEn: 'Accessories', nameAr: 'إكسسوارات', slug: 'accessories' },
-        }),
-        request({
+          request: {
+            method: 'POST',
+            header: [{ key: 'Accept-Language', value: '{{lang}}' }],
+            url: '{{baseUrl}}/api/v1/admin/categories',
+            description:
+              'multipart/form-data. Attach an optional image file. JSON without a file is also accepted.',
+            body: {
+              mode: 'formdata',
+              formdata: [
+                { key: 'nameEn', value: 'Accessories', type: 'text' },
+                { key: 'nameAr', value: 'إكسسوارات', type: 'text' },
+                { key: 'slug', value: 'accessories', type: 'text' },
+                { key: 'isActive', value: 'true', type: 'text' },
+                { key: 'image', type: 'file', src: [] },
+              ],
+            },
+          },
+        },
+        {
           name: 'Update Category',
+          request: {
+            method: 'PUT',
+            header: [{ key: 'Accept-Language', value: '{{lang}}' }],
+            url: '{{baseUrl}}/api/v1/admin/categories/{{categoryId}}',
+            description:
+              'Dashboard sends PUT multipart/form-data. PATCH JSON is also accepted. Image file is optional on update.',
+            body: {
+              mode: 'formdata',
+              formdata: [
+                { key: 'nameEn', value: 'Accessories', type: 'text' },
+                { key: 'nameAr', value: 'إكسسوارات', type: 'text' },
+                { key: 'isActive', value: 'true', type: 'text' },
+                { key: 'image', type: 'file', src: [] },
+              ],
+            },
+          },
+        },
+        request({
+          name: 'Toggle Category Status',
           method: 'PATCH',
-          url: '{{baseUrl}}/api/v1/admin/categories/{{categoryId}}',
-          body: { isActive: true },
+          url: '{{baseUrl}}/api/v1/admin/categories/{{categoryId}}/status',
         }),
         request({
           name: 'Delete Category',

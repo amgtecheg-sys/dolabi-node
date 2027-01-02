@@ -2,6 +2,7 @@ const APIError = require('../../../utils/apiError');
 const slugify = require('../../../utils/slugify');
 const { recordAudit } = require('../../auth/services/authService');
 const Category = require('../models/categoryModel');
+const { saveCategoryImage, deleteCategoryImage } = require('./categoryImageService');
 
 const activeFilter = { isActive: true, deletedAt: null };
 
@@ -86,10 +87,11 @@ const getPublicChildren = async (id) => {
   return Category.find({ parent: id, ...activeFilter }).sort({ sortOrder: 1, createdAt: 1 });
 };
 
-const createCategory = async (payload, admin, meta) => {
+const createCategory = async (payload, admin, meta, file) => {
   await assertParentExists(payload.parent, { allowInactive: true });
   const slug = resolveSlug(payload, payload.nameEn);
   await assertSlugAvailable(slug);
+  const image = file ? await saveCategoryImage(file) : payload.image || null;
 
   const category = await Category.create({
     nameEn: payload.nameEn,
@@ -98,7 +100,7 @@ const createCategory = async (payload, admin, meta) => {
     descriptionEn: payload.descriptionEn || '',
     descriptionAr: payload.descriptionAr || '',
     parent: payload.parent || null,
-    image: payload.image || null,
+    image,
     icon: payload.icon || null,
     isActive: payload.isActive !== false,
     sortOrder: payload.sortOrder || 0,
@@ -114,8 +116,9 @@ const createCategory = async (payload, admin, meta) => {
   return category;
 };
 
-const updateCategory = async (id, payload, admin, meta) => {
+const updateCategory = async (id, payload = {}, admin, meta, file) => {
   const category = await findAdminById(id);
+  const previousImage = category.image;
 
   if (payload.parent !== undefined) {
     await assertParentExists(payload.parent, { allowInactive: true });
@@ -129,13 +132,17 @@ const updateCategory = async (id, payload, admin, meta) => {
     category.slug = slug;
   }
 
-  ['nameEn', 'nameAr', 'descriptionEn', 'descriptionAr', 'image', 'icon', 'isActive', 'sortOrder'].forEach(
-    (field) => {
-      if (payload[field] !== undefined) category[field] = payload[field];
-    }
-  );
+  ['nameEn', 'nameAr', 'descriptionEn', 'descriptionAr', 'icon', 'isActive', 'sortOrder'].forEach((field) => {
+    if (payload[field] !== undefined) category[field] = payload[field];
+  });
+
+  if (file) category.image = await saveCategoryImage(file);
+  else if (payload.image !== undefined) category.image = payload.image || null;
 
   await category.save();
+  if (previousImage && previousImage !== category.image) {
+    await deleteCategoryImage(previousImage);
+  }
   await recordAudit(meta, {
     action: 'admin.category_updated',
     targetType: 'category',
@@ -185,6 +192,19 @@ const deleteCategory = async (id, admin, meta) => {
   return { category, deactivated: false, listingCount: 0 };
 };
 
+const toggleCategoryStatus = async (id, isActive, admin, meta) => {
+  const category = await findAdminById(id);
+  category.isActive = typeof isActive === 'boolean' ? isActive : !category.isActive;
+  await category.save();
+  await recordAudit(meta, {
+    action: 'admin.category_updated',
+    targetType: 'category',
+    targetId: category._id,
+    metadata: { adminUid: admin.uid, fields: ['isActive'], isActive: category.isActive },
+  });
+  return category;
+};
+
 const listAdmin = async () =>
   Category.find({ deletedAt: null }).sort({ sortOrder: 1, createdAt: 1 });
 
@@ -195,6 +215,7 @@ module.exports = {
   getPublicChildren,
   createCategory,
   updateCategory,
+  toggleCategoryStatus,
   deleteCategory,
   listAdmin,
   findAdminById,
